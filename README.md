@@ -1,7 +1,7 @@
 ```markdown
-# 🛡️ AWDEOme - AWS Security Assessment Tool
+# 🛡️ AWSEOme - AWS Security Assessment Tool
 
-**awsEOme** is a lightweight CLI tool that helps security teams and cloud engineers perform targeted security assessments of key AWS services. It supports checks across IAM roles, S3 buckets, EC2 security groups, and RDS instances.
+**AWSEOme** is a lightweight CLI tool that helps security teams and cloud engineers perform targeted security assessments of key AWS services. It supports checks across IAM roles, S3 buckets, EC2 security groups, and RDS instances.
 
 ---
 
@@ -109,18 +109,3 @@ Always test in a sandbox or non-production environment first.
 ```
 
 ---
-
-## 👥 Contributing
-
-PRs are welcome! Please open an issue first for major changes or new check modules.
-
----
-
-## 📄 License
-
-MIT License — see [LICENSE](LICENSE) for details.
-```
-
----
-
-Let me know if you'd like a logo badge, CI badge, or want to auto-generate this from your docstrings.
