@@ -1,9 +1,5 @@
-Sure! Here's a complete `README.md` file you can drop into the root of your project folder:
-
----
-
 ```markdown
-# 🛡️ awsEOme - AWS Security Assessment Tool
+# 🛡️ AWDEOme - AWS Security Assessment Tool
 
 **awsEOme** is a lightweight CLI tool that helps security teams and cloud engineers perform targeted security assessments of key AWS services. It supports checks across IAM roles, S3 buckets, EC2 security groups, and RDS instances.
 
@@ -25,7 +21,7 @@ Sure! Here's a complete `README.md` file you can drop into the root of your proj
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-org/awsEOme.git
+git clone https://github.com/Euronii/AWSEOme.git
 cd awsEOme
 ```
 
@@ -108,8 +104,6 @@ This tool is intended for internal auditing and educational purposes only.
 Ensure you have proper authorization before scanning any AWS account.
 
 Running this tool without permission may violate AWS Terms of Service and could be illegal.
-
-The maintainers of awsEOme are not responsible for any damages, outages, or compliance issues resulting from misuse.
 
 Always test in a sandbox or non-production environment first.
 ```
