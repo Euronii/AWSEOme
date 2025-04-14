@@ -47,7 +47,7 @@ Ensure your AWS credentials are set using one of the following:
 
 ---
 
-## 🚀 Usage
+##   Usage
 
 ```bash
 python run_awseome.py [--profile PROFILE] [--region REGION] [--check-iam] [--check-s3] [--check-ec2-sg] [--check-rds]
@@ -96,7 +96,7 @@ The tool is modular and extensible:
 
 ---
 
-## ⚠Disclaimer
+## Disclaimer
 
 ```
 DISCLAIMER:
