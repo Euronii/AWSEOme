@@ -5,7 +5,7 @@
 
 ---
 
-## 📌 Features
+##  Features
 
 - IAM: Detects risky roles or overly permissive IAM policies.
 - S3: Flags public buckets, missing encryption, or insecure configurations.
