@@ -1,5 +1,5 @@
 ```markdown
-# 🛡️ AWSEOme - AWS Security Assessment Tool
+# AWSEOme - AWS Security Assessment Tool
 
 **AWSEOme** is a lightweight CLI tool that helps security teams and cloud engineers perform targeted security assessments of key AWS services. It supports checks across IAM roles, S3 buckets, EC2 security groups, and RDS instances.
 
@@ -7,16 +7,16 @@
 
 ## 📌 Features
 
-- 🔐 IAM: Detects risky roles or overly permissive IAM policies.
-- 📁 S3: Flags public buckets, missing encryption, or insecure configurations.
-- 🌐 EC2 Security Groups: Identifies open ports or overexposed rules (e.g., 0.0.0.0/0).
-- 🗄️ RDS: Scans for public DB instances and configuration issues.
-- 🔍 Selective scanning or run-all mode
-- 🧩 Modular design, easy to extend
+- IAM: Detects risky roles or overly permissive IAM policies.
+- S3: Flags public buckets, missing encryption, or insecure configurations.
+- EC2 Security Groups: Identifies open ports or overexposed rules (e.g., 0.0.0.0/0).
+- RDS: Scans for public DB instances and configuration issues.
+- Selective scanning or run-all mode
+- Modular design, easy to extend
 
 ---
 
-## ⚙️ Setup
+##  Setup
 
 ### 1. Clone the Repository
 
@@ -53,7 +53,7 @@ Ensure your AWS credentials are set using one of the following:
 python run_awseome.py [--profile PROFILE] [--region REGION] [--check-iam] [--check-s3] [--check-ec2-sg] [--check-rds]
 ```
 
-### 🧪 Examples
+###  Examples
 
 - Run **all** checks with the default AWS profile:
   ```bash
@@ -72,7 +72,7 @@ python run_awseome.py [--profile PROFILE] [--region REGION] [--check-iam] [--che
 
 ---
 
-## 🧩 Checks Overview
+##  Checks Overview
 
 | Check Type              | Description                                                                 |
 |--------------------------|-----------------------------------------------------------------------------|
@@ -85,7 +85,7 @@ If no specific check flags are provided, **all checks will be run** by default.
 
 ---
 
-## 🧠 Design
+## Design
 
 The tool is modular and extensible:
 
@@ -96,7 +96,7 @@ The tool is modular and extensible:
 
 ---
 
-## ⚠️ Disclaimer
+## ⚠Disclaimer
 
 ```
 DISCLAIMER:
