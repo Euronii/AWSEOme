@@ -8,7 +8,7 @@
 ##  Features
 
 - IAM: Detects risky roles or overly permissive IAM policies.
-- S3: Flags public buckets, missing encryption, or insecure configurations.
+- S3: Flags public buckets, insecure configurations.
 - EC2 Security Groups: Identifies open ports or overexposed rules (e.g., 0.0.0.0/0).
 - RDS: Scans for public DB instances and configuration issues.
 - Selective scanning or run-all mode
@@ -85,27 +85,13 @@ If no specific check flags are provided, **all checks will be run** by default.
 
 ---
 
-## Design
 
-The tool is modular and extensible:
-
-- `utils/aws_utils.py`: Handles AWS session and client setup
-- `utils/print_utils.py`: Handles logging and formatting output
-- `checks/*.py`: Contains check logic for each AWS service
-- `run_awseome.py`: Entry point script
-
----
 
 ## Disclaimer
 
 ```
 DISCLAIMER:
-This tool is intended for internal auditing and educational purposes only.
-Ensure you have proper authorization before scanning any AWS account.
-
-Running this tool without permission may violate AWS Terms of Service and could be illegal.
-
-Always test in a sandbox or non-production environment first.
+This tool is for authorized security testing on your own AWS infrastructure. Misuse or testing without permission is strictly prohibited and may be illegal. Use responsibly.
 ```
 
 ---
