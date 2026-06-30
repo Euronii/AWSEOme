@@ -1,12 +1,14 @@
-from .iam_checks import check_iam_roles
-from .s3_checks import check_s3_buckets
-from .ec2_checks import check_ec2_security_groups
-from .rds_checks import check_rds_instances
+"""Check registry. Importing this package registers every built-in check."""
 
+from . import (  # noqa: F401  (import for side-effect: registration)
+    awslambda,
+    cloudtrail,
+    ec2,
+    iam,
+    kms,
+    rds,
+    s3,
+)
+from .base import Check, Context, all_checks, get_checks, register
 
-__all__ = [
-    'check_iam_roles',
-    'check_s3_buckets',
-    'check_ec2_security_groups',
-    'check_rds_instances'
-]
+__all__ = ["Check", "Context", "all_checks", "get_checks", "register"]

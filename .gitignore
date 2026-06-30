@@ -3,7 +3,23 @@ __pycache__/
 *.py[cod]
 *.pyo
 
-
-# Virtual environment
+# Virtual environments
 venv/
+.venv/
 .env/
+env/
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# AWS credentials — never commit
+.aws/
+*.pem

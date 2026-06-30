@@ -1,97 +1,79 @@
-```markdown
-# AWSEOme - AWS Security Assessment Tool
+# AWSEOme
 
-**AWSEOme** is a lightweight CLI tool that helps security teams and cloud engineers perform targeted security assessments of key AWS services. It supports checks across IAM roles, S3 buckets, EC2 security groups, and RDS instances.
+[![CI](https://github.com/Euronii/AWSEOme/actions/workflows/ci.yml/badge.svg)](https://github.com/Euronii/AWSEOme/actions/workflows/ci.yml)
 
----
+A read-only AWS security scanner. It checks an account for common
+misconfigurations across IAM, S3, EC2, RDS, KMS, CloudTrail and Lambda, and
+reports them by severity. The name is AWS + EO (Euron Osmani) + awesome.
 
-##  Features
-
-- IAM: Detects risky roles or overly permissive IAM policies.
-- S3: Flags public buckets, insecure configurations.
-- EC2 Security Groups: Identifies open ports or overexposed rules (e.g., 0.0.0.0/0).
-- RDS: Scans for public DB instances and configuration issues.
-- Selective scanning or run-all mode
-- Modular design, easy to extend
-
----
-
-##  Setup
-
-### 1. Clone the Repository
+## Install
 
 ```bash
-git clone https://github.com/Euronii/AWSEOme.git
-cd awsEOme
+pip install -e .
 ```
 
-### 2. Create a Virtual Environment (Recommended)
+Needs Python 3.9+ and installs the `awseome` command.
+
+## Credentials
+
+AWSEOme uses the normal AWS credential chain (environment variables,
+`~/.aws/credentials`, SSO, or an instance role). Read-only access is enough; the
+`SecurityAudit` managed policy covers everything it calls.
+
+## Usage
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+awseome                                    # all checks, default profile/region
+awseome --profile prod --all-regions       # named profile, every region
+awseome --check s3-buckets --check iam-roles
+awseome --json -o findings.json
+awseome --list-checks
 ```
 
-### 3. Install Dependencies
+`awseome -h` lists every flag.
+
+## Checks
+
+| Service | Looks for |
+|---------|-----------|
+| IAM | admin access, inline `*:*` policies, open trust policies, users without MFA, old access keys |
+| S3 | public ACLs and policies, Block Public Access, default encryption |
+| EC2 | security groups open to the internet, public AMIs, public snapshots |
+| RDS | public instances, unencrypted storage, disabled backups |
+| KMS | customer keys without automatic rotation |
+| CloudTrail | missing trail, trail not logging, no multi-region trail |
+| Lambda | functions invokable by any principal |
+
+## Exit codes
+
+`--fail-on` (default `high`) controls when the scan fails:
+
+- `0` nothing at or above the threshold
+- `1` findings at or above the threshold
+- `2` credential or region error
+
+So it works as a CI gate:
 
 ```bash
-pip install -r requirements.txt
+awseome --all-regions --fail-on high || echo "findings present"
 ```
 
-### 4. Configure AWS Credentials
-
-Ensure your AWS credentials are set using one of the following:
-
-- `aws configure` (sets default profile)
-- `~/.aws/credentials` (for named profiles)
-
----
-
-##   Usage
+## Development
 
 ```bash
-python run_awseome.py [--profile PROFILE] [--region REGION] [--check-iam] [--check-s3] [--check-ec2-sg] [--check-rds]
+pip install -e ".[dev]"
+pytest
+ruff check .
 ```
 
-###  Examples
+Tests run against mocked AWS (moto), so no real account is needed.
 
-- Run **all** checks with the default AWS profile:
-  ```bash
-  python run_awseome.py
-  ```
+## Notes
 
-- Run **only IAM and S3** checks using a named AWS profile:
-  ```bash
-  python run_awseome.py --profile dev-account --check-iam --check-s3
-  ```
+Run it only against accounts you are allowed to assess. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for design and
+[CHANGELOG.md](CHANGELOG.md) for history.
 
-- Run EC2 Security Group check in a specific region:
-  ```bash
-  python run_awseome.py --region us-west-2 --check-ec2-sg
-  ```
+## License
 
----
-
-##  Checks Overview
-
-| Check Type              | Description                                                                 |
-|--------------------------|-----------------------------------------------------------------------------|
-| `--check-iam`            | Inspects IAM roles for overly permissive or admin-level access.            |
-| `--check-s3`             | Checks S3 buckets for public access, encryption, and logging settings.     |
-| `--check-ec2-sg`         | Evaluates EC2 security groups for open or overly permissive ingress rules. |
-| `--check-rds`            | Reviews RDS instances for public exposure and best practice violations.    |
-
-If no specific check flags are provided, **all checks will be run** by default.
-
----
-
-
-
-## Disclaimer
-
-```
-DISCLAIMER:
-This tool is for authorized security testing on your own AWS infrastructure. Misuse or testing without permission is strictly prohibited and may be illegal. Use responsibly.
-```
-
----
+MIT
