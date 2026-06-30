@@ -8,11 +8,22 @@ reports them by severity. The name is AWS + EO (Euron Osmani) + awesome.
 
 ## Install
 
+Needs Python 3.9+. Clone the repo and install it:
+
 ```bash
-pip install -e .
+git clone https://github.com/Euronii/AWSEOme
+cd AWSEOme
+pip install .
 ```
 
-Needs Python 3.9+ and installs the `awseome` command.
+That puts an `awseome` command on your PATH. Use a virtualenv if you'd rather
+not install it system-wide:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install .
+```
 
 ## Credentials
 
