@@ -112,5 +112,31 @@ class Ec2PublicSnapshotCheck(Check):
         return findings
 
 
+class Ec2PublicAmiCheck(Check):
+    key = "ec2-amis"
+    service = "EC2"
+    title = "AMIs shared publicly"
+    scope = "regional"
+
+    def run(self, ctx: Context) -> List[Finding]:
+        findings: List[Finding] = []
+        ec2 = ctx.session.client("ec2", region_name=ctx.region)
+        try:
+            images = ec2.describe_images(Owners=["self"]).get("Images", [])
+        except ClientError:
+            return findings
+        for img in images:
+            if img.get("Public"):
+                findings.append(Finding(
+                    service="EC2", check_id="ec2-public-ami", severity=Severity.HIGH,
+                    title="AMI is public", resource=img["ImageId"],
+                    region=ctx.region, account_id=ctx.account_id,
+                    description="The AMI is shared with all AWS accounts and may expose baked-in code or secrets.",
+                    remediation="Remove the 'all' launch permission to make the AMI private.",
+                ))
+        return findings
+
+
 register(Ec2SecurityGroupCheck())
 register(Ec2PublicSnapshotCheck())
+register(Ec2PublicAmiCheck())

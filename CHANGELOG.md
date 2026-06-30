@@ -14,9 +14,10 @@ testable security scanner.
   tool fail a pipeline on real problems; exit `2` for credential/region errors.
 - **Multi-region scanning** (`--all-regions`) for regional services.
 - **Check registry + selection** — `--list-checks` and repeatable `--check KEY`.
-- **New checks:** IAM users (no-MFA, stale access keys), EC2 public snapshots,
-  S3 Block Public Access and default-encryption, RDS disabled backups.
-- **Test suite** (14 tests) running entirely against mocked AWS (`moto`) — no
+- **Ten checks across seven services:** IAM roles and users, S3, EC2 (security
+  groups, public AMIs, public snapshots), RDS, KMS key rotation, CloudTrail
+  coverage, and public Lambda functions.
+- **Test suite** (20 tests) running entirely against mocked AWS (`moto`) — no
   real account required.
 - **GitHub Actions CI** (ruff + pytest on Python 3.9–3.13).
 - Packaging (`pyproject.toml`, `awseome` console command), a real

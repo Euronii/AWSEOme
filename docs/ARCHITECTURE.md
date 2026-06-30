@@ -36,7 +36,7 @@ severity-ranked findings as text or JSON, with an exit code suitable for CI.
 | `core/session.py` | Credential validation, client creation, region discovery. Raises `AwseomeError` with display-ready messages. |
 | `core/report.py` | Renders findings to text/JSON and computes the exit code. |
 | `checks/base.py` | `Check` base class, the run `Context`, and the registry. |
-| `checks/{iam,s3,ec2,rds}.py` | The actual security logic. Each check returns `List[Finding]`. |
+| `checks/{iam,s3,ec2,rds,kms,cloudtrail,awslambda}.py` | The actual security logic. Each check returns `List[Finding]`. |
 | `utils/console.py` | ANSI color with TTY/`NO_COLOR` detection. |
 
 ## 3. Key design decisions
@@ -96,8 +96,8 @@ To add a check:
 
 ## 7. Roadmap
 
-- More services: KMS key rotation, CloudTrail enabled/multi-region, public AMIs,
-  Lambda public/permissive resource policies, security-group references on RDS.
+- More services: GuardDuty enabled, Config recorder, public RDS snapshots,
+  EBS default encryption, IMDSv1 still allowed on instances.
 - **HTML report** output for sharing with non-CLI stakeholders.
 - A data-driven rule layer so checks can be expressed as declarative rules.
 - Optional PyPI distribution with trusted-publishing releases.
