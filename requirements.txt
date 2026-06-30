@@ -1,0 +1,2 @@
+# Runtime dependencies. For development tooling use: pip install -e ".[dev]"
+boto3>=1.26

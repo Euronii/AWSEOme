@@ -1,97 +1,131 @@
-```markdown
-# AWSEOme - AWS Security Assessment Tool
+# AWSEOme
 
-**AWSEOme** is a lightweight CLI tool that helps security teams and cloud engineers perform targeted security assessments of key AWS services. It supports checks across IAM roles, S3 buckets, EC2 security groups, and RDS instances.
+[![CI](https://github.com/Euronii/AWSEOme/actions/workflows/ci.yml/badge.svg)](https://github.com/Euronii/AWSEOme/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
----
+**AWSEOme** (AWS + **EO** + awesome) is a fast, read-only **AWS security posture
+scanner**. Point it at an account and it flags the misconfigurations attackers
+look for first — public buckets, over-privileged IAM, internet-exposed security
+groups, public databases — as structured, severity-ranked findings you can read
+in a terminal or pipe into CI.
 
-##  Features
+```text
+AWSEOme — AWS Security Assessment
+account 111122223333 · 1 region(s) · 6 check group(s)
 
-- IAM: Detects risky roles or overly permissive IAM policies.
-- S3: Flags public buckets, insecure configurations.
-- EC2 Security Groups: Identifies open ports or overexposed rules (e.g., 0.0.0.0/0).
-- RDS: Scans for public DB instances and configuration issues.
-- Selective scanning or run-all mode
-- Modular design, easy to extend
+[ CRITICAL ] IAM · Role has AdministratorAccess
+    resource:    arn:aws:iam::111122223333:role/deploy-admin  (global)
+    issue:       The AdministratorAccess managed policy is attached to this role.
+    remediation: Replace AdministratorAccess with least-privilege policies scoped to what the role needs.
 
----
+[ HIGH ] S3 · Bucket ACL grants public access
+    resource:    arn:aws:s3:::company-backups  (global)
+    issue:       ACL grants 'READ' to 'AllUsers'.
+    remediation: Remove public ACL grants and enable S3 Block Public Access.
 
-##  Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/Euronii/AWSEOme.git
-cd awsEOme
+──────────────────────────────────────────────────
+Total: 2 finding(s)    1 CRITICAL  1 HIGH
 ```
 
-### 2. Create a Virtual Environment (Recommended)
+## Why
+
+Cloud breaches rarely need a clever exploit — they need one bucket left public
+or one role with `AdministratorAccess`. AWSEOme automates that first sweep:
+read-only API calls, no changes to your account, and findings that say exactly
+what's wrong and how to fix it. It's small, auditable, and designed to drop into
+a pipeline.
+
+## Install
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate
+pip install -e .            # from a clone
+# or, for development:
+pip install -e ".[dev]"
 ```
 
-### 3. Install Dependencies
+This installs the `awseome` command.
+
+## Credentials
+
+AWSEOme uses your standard AWS credential chain (env vars, `~/.aws/credentials`,
+SSO, or an instance role). It only needs **read-only** access — the AWS-managed
+`SecurityAudit` policy (`arn:aws:iam::aws:policy/SecurityAudit`) covers every
+call it makes.
+
+## Usage
 
 ```bash
-pip install -r requirements.txt
+awseome                                 # scan default profile/region, all checks
+awseome --profile prod --all-regions    # named profile, every enabled region
+awseome --check s3-buckets --check iam-roles   # selected checks only
+awseome --json -o findings.json         # machine-readable output
+awseome --list-checks                   # show every available check
 ```
 
-### 4. Configure AWS Credentials
+### Options
 
-Ensure your AWS credentials are set using one of the following:
+```
+  --profile PROFILE     AWS profile to use
+  --region REGION       Single region to scan (default: profile's region)
+  --all-regions         Scan every enabled region for regional checks
+  --check KEY           Run only this check (repeatable)
+  --list-checks         List available checks and exit
+  --json                Emit findings as JSON
+  -o, --output FILE     Write output to FILE instead of stdout
+  --fail-on SEVERITY    Exit non-zero at/above this severity (default: high)
+  --no-color            Disable colored output
+  -V, --version         Show version
+```
 
-- `aws configure` (sets default profile)
-- `~/.aws/credentials` (for named profiles)
+## Checks
 
----
+| Key | Scope | What it flags |
+|-----|-------|---------------|
+| `iam-roles` | global | `AdministratorAccess` attached, inline `*:*` policies, trust policies open to any AWS principal |
+| `iam-users` | global | console users without MFA, active access keys older than 90 days |
+| `s3-buckets` | global | public ACL grants, public bucket policies, incomplete/missing Block Public Access, missing default encryption |
+| `ec2-sg` | regional | security groups allowing `0.0.0.0/0` or `::/0` (HIGH when a sensitive port is exposed) |
+| `ec2-snapshots` | regional | EBS snapshots shared publicly |
+| `rds-instances` | regional | publicly accessible instances, unencrypted storage, disabled automated backups |
 
-##   Usage
+Findings carry a severity (`INFO`→`CRITICAL`), the affected resource ARN, a
+description, and remediation guidance.
+
+## Exit codes for CI
+
+AWSEOme exits **non-zero when it finds something at or above `--fail-on`**
+(default `high`), so it fails a pipeline on real problems:
 
 ```bash
-python run_awseome.py [--profile PROFILE] [--region REGION] [--check-iam] [--check-s3] [--check-ec2-sg] [--check-rds]
+awseome --all-regions --fail-on high --json -o report.json || echo "security findings present"
 ```
 
-###  Examples
+| Code | Meaning |
+|------|---------|
+| `0`  | no findings at/above the threshold |
+| `1`  | findings at/above the threshold |
+| `2`  | a credential/region/auth error (nothing scanned) |
 
-- Run **all** checks with the default AWS profile:
-  ```bash
-  python run_awseome.py
-  ```
+## Development
 
-- Run **only IAM and S3** checks using a named AWS profile:
-  ```bash
-  python run_awseome.py --profile dev-account --check-iam --check-s3
-  ```
+```bash
+pip install -e ".[dev]"
+pytest -q        # tests run entirely against mocked AWS (moto) — no real account needed
+ruff check .
+```
 
-- Run EC2 Security Group check in a specific region:
-  ```bash
-  python run_awseome.py --region us-west-2 --check-ec2-sg
-  ```
+CI runs ruff + pytest on Python 3.9–3.13.
 
----
-
-##  Checks Overview
-
-| Check Type              | Description                                                                 |
-|--------------------------|-----------------------------------------------------------------------------|
-| `--check-iam`            | Inspects IAM roles for overly permissive or admin-level access.            |
-| `--check-s3`             | Checks S3 buckets for public access, encryption, and logging settings.     |
-| `--check-ec2-sg`         | Evaluates EC2 security groups for open or overly permissive ingress rules. |
-| `--check-rds`            | Reviews RDS instances for public exposure and best practice violations.    |
-
-If no specific check flags are provided, **all checks will be run** by default.
-
----
-
-
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — design, the finding model, and the roadmap
+- [CHANGELOG.md](CHANGELOG.md) — release history
 
 ## Disclaimer
 
-```
-DISCLAIMER:
-This tool is for authorized security testing on your own AWS infrastructure. Misuse or testing without permission is strictly prohibited and may be illegal. Use responsibly.
-```
+AWSEOme makes **read-only** API calls, but run it only against AWS accounts you
+are authorized to assess. You are responsible for staying within the scope of
+your engagement and applicable law.
 
----
+## License
+
+MIT

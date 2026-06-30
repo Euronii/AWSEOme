@@ -1,18 +1,16 @@
+#!/usr/bin/env python3
+"""Convenience launcher for running AWSEOme from a clone without installing.
+
+The supported way is `pipx install awseome` (or `pip install -e .`) and then the
+`awseome` command. This shim just makes `python scripts/run_awseome.py` work.
+"""
+
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, project_root)
-
-try:
-    from awseome.main import main
-except ImportError as e:
-    print(f"Error: Could not import the 'awseome' package.")
-    print(f"Ensure the project structure is correct and you are running from the 'scripts' directory or have installed the package.")
-    print(f"Details: {e}")
-    sys.exit(1)
-
+from awseome.cli import main  # noqa: E402
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
